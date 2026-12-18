@@ -29,10 +29,12 @@ const BY_WORD = {
 };
 
 const STORAGE_KEY = "scp_sl_decoder_log_v1";
+const MAX_NUMBERS = 9;
 
 let mode = "decode"; // "decode" (Letters -> Numbers) | "encode" (Numbers -> Letters)
 let currentRawOutput = "";
 let currentNormalizedInput = "";
+let currentValidCount = 0;
 
 const inputEl = document.getElementById("cipher-input");
 const inputLabelEl = document.getElementById("input-label");
@@ -92,19 +94,64 @@ function parseInput(rawText) {
   return results;
 }
 
+function updateKeypadState() {
+  const atLimit = currentValidCount >= MAX_NUMBERS;
+  for (const btn of keypadEl.querySelectorAll(".key-card")) {
+    btn.disabled = atLimit;
+  }
+}
+
 function render() {
-  const items = parseInput(inputEl.value);
+  let rawValue = inputEl.value;
+  const isSimpleSingleChars =
+    mode === "decode"
+      ? /^[A-Ja-j]+$/.test(rawValue)
+      : /^[0-9]+$/.test(rawValue);
+
+  if (isSimpleSingleChars && rawValue.length > MAX_NUMBERS) {
+    inputEl.value = rawValue.slice(0, MAX_NUMBERS);
+    rawValue = inputEl.value;
+  }
+
+  const allItems = parseInput(rawValue);
+  const allValidItems = allItems.filter((item) => item.valid);
+  const wasTruncated = allValidItems.length > MAX_NUMBERS;
+
+  const items = [];
+  let validSeen = 0;
+  for (const item of allItems) {
+    if (item.valid) {
+      if (validSeen < MAX_NUMBERS) {
+        items.push(item);
+        validSeen++;
+      }
+    } else {
+      items.push(item);
+    }
+  }
+
   const validItems = items.filter((item) => item.valid);
   const invalidChars = [...new Set(items.filter((item) => !item.valid).map((item) => item.raw))];
 
+  currentValidCount = validItems.length;
   currentRawOutput = validItems.map((item) => item.to).join("");
   currentNormalizedInput = validItems.map((item) => item.from).join("");
 
-  charCountEl.textContent = `${validItems.length} ${validItems.length === 1 ? "symbol" : "symbols"}`;
+  charCountEl.textContent = `${currentValidCount} / ${MAX_NUMBERS}`;
+  charCountEl.classList.toggle("complete", currentValidCount === MAX_NUMBERS);
+  updateKeypadState();
 
+  const warnings = [];
+  if (wasTruncated) {
+    warnings.push(`Maximum of ${MAX_NUMBERS} numbers reached — extra entries were ignored.`);
+  }
   if (invalidChars.length > 0) {
     const expected = mode === "decode" ? "A–J (or Alpha–Juliett / Imminent)" : "digits 0–9";
-    warningBannerEl.textContent = `Ignored unrecognized characters: ${invalidChars.join(", ")}. Expected ${expected}.`;
+    warnings.push(`Ignored unrecognized characters: ${invalidChars.join(", ")}. Expected ${expected}.`);
+  }
+
+  if (warnings.length > 0) {
+    warningBannerEl.textContent = warnings.join(" ");
     warningBannerEl.classList.remove("hidden");
   } else {
     warningBannerEl.classList.add("hidden");
@@ -176,6 +223,7 @@ function buildKeypad() {
       <span class="key-word">${entry.word}</span>
     `;
     btn.addEventListener("click", () => {
+      if (currentValidCount >= MAX_NUMBERS) return;
       inputEl.value += mode === "decode" ? entry.letter : entry.digit;
       render();
       inputEl.focus();
