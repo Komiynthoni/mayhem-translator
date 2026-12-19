@@ -1,18 +1,19 @@
-const VERSION = "v2.0";
-const LAST_UPDATED = "Dec 18, 2026 · 8:40 PM EST";
+const VERSION = "v2.1";
+const LAST_UPDATED = "Dec 18, 2026 · 8:42 PM EST";
 const MAX_LENGTH = 9;
+const SOUND_KEY = "mayhem_sound_enabled";
 
 const KEY = [
-  { letter: "A", word: "Alpha", num: "0" },
-  { letter: "B", word: "Bravo", num: "1" },
-  { letter: "C", word: "Charlie", num: "2" },
-  { letter: "D", word: "Delta", num: "3" },
-  { letter: "E", word: "Echo", num: "4" },
-  { letter: "F", word: "Foxtrot", num: "5" },
-  { letter: "G", word: "Golf", num: "6" },
-  { letter: "H", word: "Hotel", num: "7" },
-  { letter: "I", word: "Imminent", num: "8" },
-  { letter: "J", word: "Juliett", num: "9" },
+  { letter: "A", word: "Alpha", spoken: "Alpha", num: "0" },
+  { letter: "B", word: "Bravo", spoken: "Bravo", num: "1" },
+  { letter: "C", word: "Charlie", spoken: "Charlie", num: "2" },
+  { letter: "D", word: "Delta", spoken: "Delta", num: "3" },
+  { letter: "E", word: "Echo", spoken: "Echo", num: "4" },
+  { letter: "F", word: "Foxtrot", spoken: "Foxtrot", num: "5" },
+  { letter: "G", word: "Golf", spoken: "Golf", num: "6" },
+  { letter: "H", word: "Hotel", spoken: "Hotel", num: "7" },
+  { letter: "I", word: "Imminent", spoken: "Imminent", num: "8" },
+  { letter: "J", word: "Juliett", spoken: "Juliet", num: "9" },
 ];
 
 const LETTER_TO_NUM = Object.fromEntries(KEY.map((k) => [k.letter, k.num]));
@@ -23,9 +24,69 @@ const slotsEl = document.getElementById("slots");
 const copyBtn = document.getElementById("copy-btn");
 const clearBtn = document.getElementById("clear-btn");
 const keyGridEl = document.getElementById("key-grid");
+const soundBtn = document.getElementById("sound-btn");
 const versionInfoEl = document.getElementById("version-info");
 
 let currentOutput = "";
+let soundEnabled = true;
+let preferredVoice = null;
+let speakTimer = null;
+
+try {
+  const saved = localStorage.getItem(SOUND_KEY);
+  if (saved !== null) soundEnabled = saved === "true";
+} catch {
+  // Ignore storage access issues
+}
+
+function loadVoice() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return;
+  preferredVoice =
+    voices.find((v) => v.lang === "en-US" && v.localService) ||
+    voices.find((v) => v.lang.startsWith("en-US")) ||
+    voices.find((v) => v.lang.startsWith("en")) ||
+    null;
+}
+
+if ("speechSynthesis" in window) {
+  loadVoice();
+  window.speechSynthesis.addEventListener("voiceschanged", loadVoice);
+}
+
+function updateSoundButton() {
+  if (!("speechSynthesis" in window)) {
+    soundBtn.hidden = true;
+    return;
+  }
+  soundBtn.setAttribute("aria-pressed", String(soundEnabled));
+  soundBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+}
+
+function speakWord(word) {
+  if (!soundEnabled || !("speechSynthesis" in window)) return;
+  const synth = window.speechSynthesis;
+  const say = () => {
+    const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = "en-US";
+    utterance.rate = 1.15;
+    if (preferredVoice) utterance.voice = preferredVoice;
+    synth.speak(utterance);
+  };
+
+  if (speakTimer) {
+    clearTimeout(speakTimer);
+    speakTimer = null;
+  }
+
+  if (synth.speaking || synth.pending) {
+    synth.cancel();
+    speakTimer = setTimeout(say, 15);
+  } else {
+    say();
+  }
+}
 
 function sanitize(value) {
   return value.toUpperCase().replace(/[^A-J]/g, "").slice(0, MAX_LENGTH);
@@ -58,6 +119,7 @@ function buildKeyGrid() {
       if (inputEl.value.length >= MAX_LENGTH) return;
       inputEl.value = sanitize(inputEl.value + item.letter);
       render();
+      speakWord(item.spoken);
       inputEl.focus();
     });
     keyGridEl.appendChild(btn);
@@ -133,7 +195,21 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+soundBtn.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  if (!soundEnabled && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  try {
+    localStorage.setItem(SOUND_KEY, String(soundEnabled));
+  } catch {
+    // Ignore storage access issues
+  }
+  updateSoundButton();
+});
+
 versionInfoEl.textContent = `${VERSION} · Last updated ${LAST_UPDATED}`;
+updateSoundButton();
 buildSlots();
 buildKeyGrid();
 render();
