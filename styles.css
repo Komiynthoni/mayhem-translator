@@ -81,30 +81,6 @@ body {
   border-color: var(--border);
 }
 
-.pin-btn {
-  margin-left: auto;
-  background: transparent;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0.25rem 0.6rem;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  cursor: pointer;
-  transition: color 0.12s, border-color 0.12s, background 0.12s;
-}
-
-.pin-btn:hover {
-  color: var(--text);
-  border-color: var(--border-focus);
-  background: var(--surface);
-}
-
-.pin-btn[aria-pressed="true"] {
-  color: var(--ok);
-  border-color: rgba(94, 234, 212, 0.45);
-}
-
 .top {
   display: flex;
   align-items: center;

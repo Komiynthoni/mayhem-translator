@@ -83,31 +83,7 @@ function initSnow() {
 
 initSnow();
 
-// Desktop app (pywebview) Always-on-Top button
-const pinBtn = document.getElementById("pin-btn");
-function initDesktopPin() {
-  if (!pinBtn || !window.pywebview || !window.pywebview.api) return;
-  pinBtn.hidden = false;
-
-  const setPinState = (pinned) => {
-    pinBtn.setAttribute("aria-pressed", String(Boolean(pinned)));
-    pinBtn.textContent = pinned ? "Pin: On" : "Pin: Off";
-  };
-
-  window.pywebview.api.get_on_top().then(setPinState).catch(() => {});
-
-  pinBtn.addEventListener("click", () => {
-    window.pywebview.api.toggle_on_top().then(setPinState).catch(() => {});
-  });
-}
-
-if (window.pywebview && window.pywebview.api) {
-  initDesktopPin();
-} else {
-  window.addEventListener("pywebviewready", initDesktopPin, { once: true });
-}
-
-// Translator page logic (skipped on guide.html)
+// Translator page logic (skipped on guide.html / disclaimer.html)
 const inputEl = document.getElementById("code-input");
 if (inputEl) {
   const counterEl = document.getElementById("counter");
