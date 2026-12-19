@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ascension Guide · Mayhem Translator</title>
-  <link rel="stylesheet" href="styles.css?v=2.2" />
+  <link rel="stylesheet" href="styles.css?v=2.3" />
 </head>
 <body>
   <main class="page">
     <nav class="nav" aria-label="Navigation">
       <a href="index.html" class="nav-link">Translator</a>
       <a href="guide.html" class="nav-link active" aria-current="page">Ascension Guide</a>
+      <button id="pin-btn" class="pin-btn" type="button" aria-pressed="false" hidden>Pin: Off</button>
     </nav>
 
     <header class="guide-header">
@@ -104,8 +105,10 @@
     </ol>
 
     <footer class="footer">
-      <span>v2.2 · Last updated Dec 18, 2026 · 8:45 PM EST</span>
+      <span id="version-info"></span>
     </footer>
   </main>
+
+  <script src="script.js?v=2.3"></script>
 </body>
 </html>
