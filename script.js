@@ -1,5 +1,5 @@
-const VERSION = "v2.4";
-const LAST_UPDATED = "Dec 18, 2026 · 9:12 PM EST";
+const VERSION = "v2.5";
+const LAST_UPDATED = "Dec 18, 2026 · 11:33 PM EST";
 const MAX_LENGTH = 9;
 const SOUND_KEY = "mayhem_sound_enabled";
 

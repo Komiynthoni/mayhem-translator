@@ -488,6 +488,31 @@ h1 {
   font-weight: 600;
 }
 
+.disclaimer-card {
+  background: rgba(21, 29, 41, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.15rem 1.25rem;
+}
+
+.disclaimer-card p {
+  margin: 0.65rem 0 0;
+  font-size: 0.95rem;
+  color: #d6e4f2;
+  line-height: 1.65;
+}
+
+.discord-tag {
+  color: #a855f7;
+  font-weight: 600;
+}
+
+.handle-tag {
+  font-family: var(--mono);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
 .footer {
   text-align: center;
   font-family: var(--mono);
