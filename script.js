@@ -1,5 +1,5 @@
-const VERSION = "v2.3";
-const LAST_UPDATED = "Dec 18, 2026 · 8:50 PM EST";
+const VERSION = "v2.4";
+const LAST_UPDATED = "Dec 18, 2026 · 9:12 PM EST";
 const MAX_LENGTH = 9;
 const SOUND_KEY = "mayhem_sound_enabled";
 
@@ -22,6 +22,66 @@ const versionInfoEl = document.getElementById("version-info");
 if (versionInfoEl) {
   versionInfoEl.textContent = `${VERSION} · Last updated ${LAST_UPDATED}`;
 }
+
+// Subtle falling snow background
+function initSnow() {
+  const canvas = document.getElementById("snow-canvas");
+  if (!canvas) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  const flakes = [];
+  const FLAKE_COUNT = 38;
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+
+  for (let i = 0; i < FLAKE_COUNT; i++) {
+    flakes.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 0.9 + Math.random() * 1.7,
+      speed: 0.25 + Math.random() * 0.55,
+      drift: (Math.random() - 0.5) * 0.35,
+      alpha: 0.14 + Math.random() * 0.26,
+    });
+  }
+
+  function step() {
+    ctx.clearRect(0, 0, width, height);
+    for (const f of flakes) {
+      f.y += f.speed;
+      f.x += f.drift + Math.sin(f.y * 0.015) * 0.15;
+      if (f.y > height + 4) {
+        f.y = -4;
+        f.x = Math.random() * width;
+      }
+      if (f.x < -4) f.x = width + 4;
+      if (f.x > width + 4) f.x = -4;
+
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(214, 234, 252, ${f.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(step);
+  }
+
+  requestAnimationFrame(step);
+}
+
+initSnow();
 
 // Desktop app (pywebview) Always-on-Top button
 const pinBtn = document.getElementById("pin-btn");

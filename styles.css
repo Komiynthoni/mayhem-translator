@@ -1,16 +1,17 @@
 :root {
-  --bg: #111113;
-  --surface: #18181b;
-  --surface-hover: #222226;
-  --border: #2a2a2f;
-  --border-focus: #52525b;
-  --text: #f4f4f5;
-  --muted: #9898a3;
-  --dim: #5c5c66;
-  --accent: #e4e4e7;
-  --ok: #4ade80;
+  --bg: #0e131b;
+  --surface: #151d29;
+  --surface-hover: #1c2738;
+  --border: #273549;
+  --border-focus: #4c6b8a;
+  --text: #f0f6fc;
+  --muted: #8fa5bd;
+  --dim: #53677e;
+  --accent: #bae6fd;
+  --accent-hover: #e0f2fe;
+  --ok: #5eead4;
   --danger: #f87171;
-  --danger-bg: rgba(248, 113, 113, 0.08);
+  --danger-bg: rgba(248, 113, 113, 0.09);
   --danger-border: rgba(248, 113, 113, 0.35);
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -23,14 +24,25 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
+  background: linear-gradient(180deg, #111926 0%, var(--bg) 55%);
   color: var(--text);
   font-family: var(--sans);
   line-height: 1.55;
   padding: 2.25rem 1rem 3rem;
 }
 
+.snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .page {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 580px;
   margin: 0 auto;
@@ -54,6 +66,7 @@ body {
   font-weight: 500;
   padding: 0.35rem 0.7rem;
   border-radius: 6px;
+  border: 1px solid transparent;
   transition: color 0.12s, background 0.12s;
 }
 
@@ -65,7 +78,7 @@ body {
 .nav-link.active {
   color: var(--text);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border-color: var(--border);
 }
 
 .pin-btn {
@@ -89,7 +102,7 @@ body {
 
 .pin-btn[aria-pressed="true"] {
   color: var(--ok);
-  border-color: rgba(74, 222, 128, 0.4);
+  border-color: rgba(94, 234, 212, 0.45);
 }
 
 .top {
@@ -103,6 +116,12 @@ body {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+.snow-mark {
+  color: var(--accent);
+  font-weight: 400;
+  margin-right: 0.15rem;
 }
 
 .sound-btn {
@@ -146,7 +165,7 @@ h1 {
 }
 
 .translator {
-  background: var(--surface);
+  background: rgba(21, 29, 41, 0.92);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 1rem;
@@ -211,12 +230,12 @@ h1 {
 }
 
 .slot.filled {
-  color: var(--text);
-  border-color: #3f3f46;
+  color: var(--accent);
+  border-color: #364d68;
 }
 
 .slots.has-output:hover .slot.filled {
-  border-color: #71717a;
+  border-color: var(--border-focus);
 }
 
 .btn {
@@ -246,15 +265,15 @@ h1 {
 
 .btn.primary {
   background: var(--accent);
-  color: #111113;
+  color: #0b131e;
   border-color: var(--accent);
   font-weight: 600;
 }
 
 .btn.primary:hover:not(:disabled) {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #111113;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: #0b131e;
 }
 
 .key-grid {
@@ -268,7 +287,7 @@ h1 {
   flex-direction: column;
   gap: 0.1rem;
   padding: 0.55rem 0.65rem;
-  background: var(--surface);
+  background: rgba(21, 29, 41, 0.92);
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--text);
@@ -307,7 +326,7 @@ h1 {
 
 .key-num {
   font-size: 0.95rem;
-  color: var(--muted);
+  color: var(--accent);
 }
 
 .key-word {
@@ -331,7 +350,7 @@ h1 {
 .intro {
   margin: 0.45rem 0 0;
   font-size: 0.95rem;
-  color: #d4d4d8;
+  color: #d6e4f2;
 }
 
 .steps {
@@ -344,7 +363,7 @@ h1 {
 }
 
 .step {
-  background: var(--surface);
+  background: rgba(21, 29, 41, 0.92);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0.9rem 1rem;
@@ -353,7 +372,7 @@ h1 {
 .step p {
   margin: 0.3rem 0 0;
   font-size: 0.93rem;
-  color: #d4d4d8;
+  color: #d6e4f2;
 }
 
 .step strong {
@@ -366,7 +385,7 @@ h1 {
   font-family: var(--mono);
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -378,7 +397,7 @@ h1 {
   flex-direction: column;
   gap: 0.25rem;
   font-size: 0.9rem;
-  color: #d4d4d8;
+  color: #d6e4f2;
 }
 
 .locations code {
@@ -388,7 +407,7 @@ h1 {
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 0.08rem 0.35rem;
-  color: var(--text);
+  color: var(--accent);
 }
 
 .mini-key {
@@ -412,7 +431,7 @@ h1 {
 
 .mini-key b {
   font-family: var(--mono);
-  color: var(--text);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -437,7 +456,7 @@ h1 {
   font-size: 1.1rem;
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: var(--text);
+  color: var(--accent);
 }
 
 .inline-link-row {
@@ -445,7 +464,7 @@ h1 {
 }
 
 .inline-link {
-  color: var(--text);
+  color: var(--accent);
   text-decoration: none;
   font-size: 0.86rem;
   font-weight: 500;
@@ -454,7 +473,7 @@ h1 {
 }
 
 .inline-link:hover {
-  border-bottom-color: var(--text);
+  border-bottom-color: var(--accent);
 }
 
 .warn-note {

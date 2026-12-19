@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mayhem Translator</title>
-  <link rel="stylesheet" href="styles.css?v=2.3" />
+  <link rel="stylesheet" href="styles.css?v=2.4" />
 </head>
 <body>
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+
   <main class="page">
     <nav class="nav" aria-label="Navigation">
       <a href="index.html" class="nav-link active" aria-current="page">Translator</a>
@@ -15,7 +17,7 @@
     </nav>
 
     <header class="top">
-      <h1>Mayhem Translator</h1>
+      <h1><span class="snow-mark" aria-hidden="true">❄</span> Mayhem Translator</h1>
       <div class="top-right">
         <button id="sound-btn" class="sound-btn" type="button" aria-pressed="true">Sound: On</button>
         <span id="counter" class="counter">0 / 9</span>
@@ -53,6 +55,6 @@
     </footer>
   </main>
 
-  <script src="script.js?v=2.3"></script>
+  <script src="script.js?v=2.4"></script>
 </body>
 </html>
