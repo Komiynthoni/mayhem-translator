@@ -3,111 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SCP:SL Phonetic Code Decoder</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>Mayhem Translator</title>
+  <link rel="stylesheet" href="styles.css?v=2.0" />
 </head>
 <body>
-  <div class="scanlines" aria-hidden="true"></div>
-
-  <main class="container">
-    <header class="header">
-      <div class="badge">SCP FOUNDATION // SIGNAL INTERCEPT</div>
-      <h1>Phone Cipher Decoder</h1>
-      <p class="subtitle">
-        Translate intercepted phonetic callouts (<strong>Alpha – Juliett</strong>, with <strong>Imminent</strong> for I) into numeric codes.
-      </p>
+  <main class="page">
+    <header class="top">
+      <h1>Mayhem Translator</h1>
+      <span id="counter" class="counter">0 / 9</span>
     </header>
 
-    <section class="panel decoder-panel">
-      <div class="panel-top">
-        <div class="mode-toggle" role="tablist" aria-label="Translation direction">
-          <button id="mode-decode" class="mode-btn active" role="tab" aria-selected="true" type="button">
-            Letters &rarr; Numbers
-          </button>
-          <button id="mode-encode" class="mode-btn" role="tab" aria-selected="false" type="button">
-            Numbers &rarr; Letters
-          </button>
-        </div>
-
-        <div class="quick-actions">
-          <button id="example-btn" class="ghost-btn" type="button" title="Load sample code">
-            Try Example
-          </button>
-          <button id="clear-btn" class="ghost-btn danger" type="button" title="Clear input (Esc)">
-            Clear
-          </button>
-        </div>
-      </div>
-
-      <label for="cipher-input" id="input-label" class="field-label">
-        Intercepted Letters or Words
-      </label>
-      <div class="input-wrap">
+    <section class="translator">
+      <div class="input-row">
         <input
-          id="cipher-input"
+          id="code-input"
           type="text"
+          maxlength="9"
           autocomplete="off"
           autocapitalize="characters"
           spellcheck="false"
-          placeholder="Type letters (e.g. ABBJJIEDB) or words (e.g. alpha bravo imminent)..."
+          placeholder="ABBJJIEDB"
+          aria-label="Enter up to 9 letters from A to J"
           autofocus
         />
-        <span id="char-count" class="char-count">0 / 9</span>
+        <button id="clear-btn" class="btn" type="button">Clear</button>
       </div>
 
-      <div id="warning-banner" class="warning-banner hidden" role="alert"></div>
-
-      <div class="output-section">
-        <div class="output-header">
-          <span id="output-label" class="field-label">Decoded Number</span>
-          <div class="output-controls">
-            <label class="checkbox-label">
-              <input id="group-toggle" type="checkbox" />
-              <span>Space digits</span>
-            </label>
-            <button id="save-btn" class="secondary-btn" type="button" disabled>
-              Save to Log
-            </button>
-            <button id="copy-btn" class="primary-btn" type="button" disabled>
-              Copy Output
-            </button>
-          </div>
-        </div>
-
-        <div id="output-box" class="output-box empty" tabindex="0" title="Click to copy">
-          <span id="output-value" class="output-value">---</span>
-        </div>
-
-        <div id="breakdown" class="breakdown" aria-live="polite"></div>
+      <div class="output-row">
+        <div id="slots" class="slots" role="status" aria-live="polite" title="Click to copy"></div>
+        <button id="copy-btn" class="btn primary" type="button" disabled>Copy</button>
       </div>
     </section>
 
-    <section class="panel keypad-panel">
-      <div class="panel-header-row">
-        <div>
-          <h2>Quick-Tap Callout Pad</h2>
-          <p class="hint">Click buttons as you hear the phone call, or use your keyboard directly.</p>
-        </div>
-        <button id="backspace-btn" class="ghost-btn" type="button">&larr; Backspace</button>
-      </div>
-
-      <div id="keypad" class="keypad-grid"></div>
+    <section class="key-section" aria-label="Letter key">
+      <div id="key-grid" class="key-grid"></div>
     </section>
 
-    <section class="panel log-panel">
-      <div class="panel-header-row">
-        <div>
-          <h2>Intercept Log</h2>
-          <p class="hint">Saved locally in your browser so you can compare phone calls.</p>
-        </div>
-        <button id="clear-log-btn" class="ghost-btn danger" type="button">Clear Log</button>
-      </div>
-      <ul id="log-list" class="log-list">
-        <li class="log-empty">No codes logged yet.</li>
-      </ul>
-    </section>
+    <footer class="footer">
+      <span id="version-info"></span>
+    </footer>
   </main>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=2.0"></script>
 </body>
 </html>
