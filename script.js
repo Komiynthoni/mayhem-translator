@@ -1,5 +1,5 @@
-const VERSION = "v2.10";
-const LAST_UPDATED = "Dec 21, 2026 · 11:23 AM EST";
+const VERSION = "v2.11";
+const LAST_UPDATED = "Dec 21, 2026 · 11:30 AM EST";
 const MAX_LENGTH = 9;
 const SOUND_KEY = "mayhem_sound_enabled";
 const SNOW_KEY = "mayhem_snow_enabled";
@@ -141,7 +141,7 @@ function initSnow() {
 
     if (snowEnabled) {
       const gust = blizzardMode ? (1.8 + Math.sin(tick * 2.5) * 0.9) : 0;
-      const rgb = breachMode ? "252, 165, 165" : "224, 242, 254";
+      const rgb = breachMode ? "252, 165, 165" : "207, 250, 254";
       ctx.clearRect(0, 0, width, height);
       for (const f of flakes) {
         f.y += f.speed;

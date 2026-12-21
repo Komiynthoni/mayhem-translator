@@ -1,14 +1,14 @@
 :root {
-  --bg: #0e131b;
-  --surface: #151d29;
-  --surface-hover: #1c2738;
-  --border: #273549;
-  --border-focus: #4c6b8a;
-  --text: #f0f6fc;
-  --muted: #8fa5bd;
-  --dim: #53677e;
-  --accent: #bae6fd;
-  --accent-hover: #e0f2fe;
+  --bg: #081318;
+  --surface: #0f222b;
+  --surface-hover: #15303c;
+  --border: #1e3e4c;
+  --border-focus: #2f6b80;
+  --text: #ecfeff;
+  --muted: #8bbac7;
+  --dim: #4d7987;
+  --accent: #22d3ee;
+  --accent-hover: #67e8f9;
   --ok: #5eead4;
   --danger: #f87171;
   --danger-bg: rgba(248, 113, 113, 0.09);
@@ -24,7 +24,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(180deg, #111926 0%, var(--bg) 55%);
+  background: linear-gradient(180deg, #0b1d24 0%, var(--bg) 58%);
   color: var(--text);
   font-family: var(--sans);
   line-height: 1.55;
@@ -205,7 +205,7 @@ h1 {
 }
 
 .translator {
-  background: rgba(21, 29, 41, 0.92);
+  background: rgba(15, 34, 43, 0.85);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 1rem;
@@ -277,7 +277,7 @@ h1 {
 
 .slot.filled {
   color: var(--accent);
-  border-color: #364d68;
+  border-color: #1d6f82;
 }
 
 .slot.pop {
@@ -393,7 +393,7 @@ h1 {
   flex-direction: column;
   gap: 0.1rem;
   padding: 0.55rem 0.65rem;
-  background: rgba(21, 29, 41, 0.92);
+  background: rgba(15, 34, 43, 0.85);
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--text);
@@ -473,7 +473,7 @@ h1 {
 }
 
 .step {
-  background: rgba(21, 29, 41, 0.92);
+  background: rgba(15, 34, 43, 0.85);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0.9rem 1rem;
@@ -604,7 +604,7 @@ h1 {
 }
 
 .disclaimer-card {
-  background: rgba(21, 29, 41, 0.92);
+  background: rgba(15, 34, 43, 0.85);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 1.15rem 1.25rem;
@@ -674,7 +674,7 @@ h1 {
   left: 50%;
   bottom: 1.5rem;
   transform: translate(-50%, 14px);
-  background: #182334;
+  background: #0e2530;
   color: var(--text);
   border: 1px solid var(--border-focus);
   border-radius: 8px;
