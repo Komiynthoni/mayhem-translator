@@ -1,5 +1,5 @@
-const VERSION = "v2.8";
-const LAST_UPDATED = "Dec 21, 2026 · 12:46 AM EST";
+const VERSION = "v2.9";
+const LAST_UPDATED = "Dec 21, 2026 · 12:50 AM EST";
 const MAX_LENGTH = 9;
 const SOUND_KEY = "mayhem_sound_enabled";
 const SNOW_KEY = "mayhem_snow_enabled";
@@ -63,6 +63,9 @@ if (copyHandleBtn) {
 const snowBtn = document.getElementById("snow-btn");
 const snowCanvas = document.getElementById("snow-canvas");
 let snowEnabled = true;
+let blizzardMode = false;
+let breachMode = false;
+let rebuildSnowFlakes = null;
 try {
   const savedSnow = localStorage.getItem(SNOW_KEY);
   if (savedSnow !== null) snowEnabled = savedSnow === "true";
@@ -93,39 +96,43 @@ function initSnow() {
   let windTarget = 0;
   let windCurrent = 0;
   const flakes = [];
-  const LAYERS = [
-    { count: 24, rMin: 0.9, rMax: 1.5, sMin: 0.28, sMax: 0.52, aMin: 0.24, aMax: 0.42, depth: 0.45 },
-    { count: 20, rMin: 1.5, rMax: 2.3, sMin: 0.55, sMax: 0.92, aMin: 0.34, aMax: 0.56, depth: 1.0 },
-    { count: 14, rMin: 2.3, rMax: 3.4, sMin: 0.95, sMax: 1.40, aMin: 0.28, aMax: 0.48, depth: 1.85 },
-  ];
+  function buildFlakes() {
+    flakes.length = 0;
+    const layers = blizzardMode
+      ? [
+          { count: 50, rMin: 0.9, rMax: 1.6, sMin: 0.85, sMax: 1.55, aMin: 0.30, aMax: 0.55, depth: 0.65 },
+          { count: 40, rMin: 1.6, rMax: 2.5, sMin: 1.55, sMax: 2.40, aMin: 0.42, aMax: 0.70, depth: 1.35 },
+          { count: 26, rMin: 2.5, rMax: 3.8, sMin: 2.30, sMax: 3.40, aMin: 0.32, aMax: 0.56, depth: 2.35 },
+        ]
+      : [
+          { count: 24, rMin: 0.9, rMax: 1.5, sMin: 0.28, sMax: 0.52, aMin: 0.24, aMax: 0.42, depth: 0.45 },
+          { count: 20, rMin: 1.5, rMax: 2.3, sMin: 0.55, sMax: 0.92, aMin: 0.34, aMax: 0.56, depth: 1.0 },
+          { count: 14, rMin: 2.3, rMax: 3.4, sMin: 0.95, sMax: 1.40, aMin: 0.28, aMax: 0.48, depth: 1.85 },
+        ];
 
-  function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
-    snowCanvas.width = width;
-    snowCanvas.height = height;
+    for (const layer of layers) {
+      for (let i = 0; i < layer.count; i++) {
+        flakes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: layer.rMin + Math.random() * (layer.rMax - layer.rMin),
+          speed: layer.sMin + Math.random() * (layer.sMax - layer.sMin),
+          drift: (Math.random() - 0.5) * 0.38,
+          alpha: layer.aMin + Math.random() * (layer.aMax - layer.aMin),
+          depth: layer.depth,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+    }
   }
 
   resize();
+  buildFlakes();
+  rebuildSnowFlakes = buildFlakes;
   window.addEventListener("resize", resize);
   window.addEventListener("pointermove", (e) => {
     windTarget = ((e.clientX / Math.max(width, 1)) - 0.5) * 2.0;
   });
-
-  for (const layer of LAYERS) {
-    for (let i = 0; i < layer.count; i++) {
-      flakes.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: layer.rMin + Math.random() * (layer.rMax - layer.rMin),
-        speed: layer.sMin + Math.random() * (layer.sMax - layer.sMin),
-        drift: (Math.random() - 0.5) * 0.38,
-        alpha: layer.aMin + Math.random() * (layer.aMax - layer.aMin),
-        depth: layer.depth,
-        phase: Math.random() * Math.PI * 2,
-      });
-    }
-  }
 
   let tick = 0;
   function step() {
@@ -133,10 +140,12 @@ function initSnow() {
     windCurrent += (windTarget - windCurrent) * 0.05;
 
     if (snowEnabled) {
+      const gust = blizzardMode ? (1.8 + Math.sin(tick * 2.5) * 0.9) : 0;
+      const rgb = breachMode ? "252, 165, 165" : "224, 242, 254";
       ctx.clearRect(0, 0, width, height);
       for (const f of flakes) {
         f.y += f.speed;
-        f.x += f.drift + windCurrent * f.depth + Math.sin(tick * 1.4 + f.phase) * (0.24 * f.depth);
+        f.x += f.drift + (windCurrent + gust) * f.depth + Math.sin(tick * 1.4 + f.phase) * (0.24 * f.depth);
 
         if (f.y > height + 8) {
           f.y = -8;
@@ -148,7 +157,7 @@ function initSnow() {
         const twinkle = f.alpha * (0.8 + 0.2 * Math.sin(tick * 2.2 + f.phase));
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(224, 242, 254, ${twinkle.toFixed(3)})`;
+        ctx.fillStyle = `rgba(${rgb}, ${twinkle.toFixed(3)})`;
         ctx.fill();
       }
     }
@@ -340,7 +349,7 @@ if (inputEl) {
         }
       } else {
         slot.textContent = "·";
-        slot.classList.remove("filled", "pop", "wave");
+        slot.classList.remove("filled", "pop", "wave", "tint-green", "tint-red");
       }
     }
 
@@ -349,6 +358,7 @@ if (inputEl) {
     }
     if (clean.length === MAX_LENGTH && prevClean.length < MAX_LENGTH) {
       triggerCompletionWave();
+      checkCodeEasterEgg(clean);
     }
 
     if (letters.length > 0) {
@@ -425,6 +435,92 @@ if (inputEl) {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       render();
       inputEl.focus();
+    }
+  });
+
+  function checkCodeEasterEgg(clean) {
+    const slots = slotsEl.children;
+    const tint = (cls) => {
+      for (const s of slots) {
+        s.classList.remove("tint-green", "tint-red");
+        s.classList.add(cls);
+      }
+    };
+
+    switch (clean) {
+      case "AIFFFBEGD":
+        showToast("SCP-079: Ascension protocol accepted.");
+        speakText("Ascension protocol accepted.");
+        break;
+      case "AHJAHJAHJ":
+        tint("tint-green");
+        showToast("SCP-079: ACCESS GRANTED (Tier-5)");
+        speakText("Access granted. Welcome, Tier 5.");
+        break;
+      case "BHDBHDBHD":
+        showToast("SCP-173: Don't blink.");
+        speakText("Don't blink.");
+        break;
+      case "AJGAJGAJG":
+        showToast("SCP-096: Four pixels.");
+        speakText("Four pixels.");
+        break;
+      case "AAAAAAAAA":
+        tint("tint-red");
+        showToast("Alpha Warhead armed. Good luck.");
+        speakText("Alpha warhead detonation sequence engaged.");
+        break;
+      case "IIIIIIIII":
+        showToast("IMMINENT. IMMINENT. IMMINENT.");
+        speakText("Imminent. Imminent. Imminent.");
+        break;
+    }
+  }
+
+  const headerIconEl = document.getElementById("header-icon");
+  let iconClicks = 0;
+  if (headerIconEl) {
+    headerIconEl.addEventListener("click", () => {
+      iconClicks++;
+      if (iconClicks < 5) return;
+      iconClicks = 0;
+      blizzardMode = !blizzardMode;
+      if (blizzardMode && !snowEnabled) {
+        snowEnabled = true;
+        updateSnowUi();
+      }
+      if (rebuildSnowFlakes) rebuildSnowFlakes();
+      showToast(blizzardMode ? "❄ Blizzard Mode activated" : "Blizzard Mode off");
+      speakText(blizzardMode ? "Blizzard mode activated." : "Blizzard mode off.");
+    });
+  }
+
+  if (versionInfoEl) {
+    let versionClicks = 0;
+    versionInfoEl.addEventListener("click", () => {
+      versionClicks++;
+      if (versionClicks < 5) return;
+      versionClicks = 0;
+      showToast("Made for Inter's Mayhem crew — don't detonate Warhead.");
+      triggerCompletionWave();
+    });
+  }
+
+  const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+  let konamiIdx = 0;
+  document.addEventListener("keydown", (event) => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (key === KONAMI[konamiIdx]) {
+      konamiIdx++;
+      if (konamiIdx === KONAMI.length) {
+        konamiIdx = 0;
+        breachMode = !breachMode;
+        document.body.classList.toggle("breach", breachMode);
+        showToast(breachMode ? "CONTAINMENT BREACH MODE" : "Containment restored");
+        speakText(breachMode ? "Containment breach detected." : "Containment restored.");
+      }
+    } else if (event.key !== "Shift") {
+      konamiIdx = key === KONAMI[0] ? 1 : 0;
     }
   });
 

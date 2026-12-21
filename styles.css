@@ -134,17 +134,32 @@ body {
   gap: 0.75rem;
 }
 
-.snow-mark {
+.header-icon {
   display: inline-block;
-  color: var(--accent);
-  font-weight: 400;
-  margin-right: 0.15rem;
-  animation: gentle-spin 18s linear infinite;
+  margin-right: 0.2rem;
+  cursor: pointer;
+  user-select: none;
 }
 
-@keyframes gentle-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+body.breach {
+  --accent: #f87171;
+  --accent-hover: #fca5a5;
+  --border-focus: #991b1b;
+}
+
+.slot.tint-green {
+  color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.7);
+}
+
+.slot.tint-red {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.75);
+}
+
+#version-info {
+  cursor: pointer;
+  user-select: none;
 }
 
 .sound-btn {
