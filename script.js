@@ -1,5 +1,5 @@
-const VERSION = "v2.9";
-const LAST_UPDATED = "Dec 21, 2026 · 12:50 AM EST";
+const VERSION = "v2.10";
+const LAST_UPDATED = "Dec 21, 2026 · 11:23 AM EST";
 const MAX_LENGTH = 9;
 const SOUND_KEY = "mayhem_sound_enabled";
 const SNOW_KEY = "mayhem_snow_enabled";
@@ -501,7 +501,7 @@ if (inputEl) {
       versionClicks++;
       if (versionClicks < 5) return;
       versionClicks = 0;
-      showToast("Made for Inter's Mayhem crew — don't detonate Warhead.");
+      showToast("I made this tool for my friends but anyone can use it!");
       triggerCompletionWave();
     });
   }
