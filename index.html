@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mayhem Translator</title>
-  <link rel="stylesheet" href="styles.css?v=2.6" />
+  <link rel="stylesheet" href="styles.css?v=2.7" />
 </head>
 <body>
   <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
@@ -14,6 +14,7 @@
       <a href="index.html" class="nav-link active" aria-current="page">Translator</a>
       <a href="guide.html" class="nav-link">Ascension Guide</a>
       <a href="disclaimer.html" class="nav-link">Disclaimer</a>
+      <button id="snow-btn" class="snow-btn" type="button" aria-pressed="true">Snow: On</button>
     </nav>
 
     <header class="top">
@@ -37,12 +38,18 @@
           aria-label="Enter up to 9 letters from A to J"
           autofocus
         />
+        <button id="back-btn" class="btn icon-btn" type="button" title="Backspace" aria-label="Backspace" disabled>⌫</button>
         <button id="clear-btn" class="btn" type="button">Clear</button>
       </div>
 
       <div class="output-row">
         <div id="slots" class="slots" role="status" aria-live="polite" title="Click to copy"></div>
+        <button id="speak-btn" class="btn icon-btn" type="button" title="Read digits aloud" aria-label="Read digits aloud" disabled>▶</button>
         <button id="copy-btn" class="btn primary" type="button" disabled>Copy</button>
+      </div>
+
+      <div id="phonetic-strip" class="phonetic-strip empty" aria-live="polite">
+        Type or tap letters A–J
       </div>
     </section>
 
@@ -59,6 +66,8 @@
     </footer>
   </main>
 
-  <script src="script.js?v=2.6"></script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js?v=2.7"></script>
 </body>
 </html>

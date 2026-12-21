@@ -1,7 +1,8 @@
-const VERSION = "v2.6";
-const LAST_UPDATED = "Dec 19, 2026 · 12:10 AM EST";
+const VERSION = "v2.7";
+const LAST_UPDATED = "Dec 20, 2026 · 7:30 PM EST";
 const MAX_LENGTH = 9;
 const SOUND_KEY = "mayhem_sound_enabled";
+const SNOW_KEY = "mayhem_snow_enabled";
 
 const KEY = [
   { letter: "A", word: "Alpha", spoken: "Alpha", num: "0" },
@@ -16,64 +17,139 @@ const KEY = [
   { letter: "J", word: "Juliett", spoken: "Juliet", num: "9" },
 ];
 
-const LETTER_TO_NUM = Object.fromEntries(KEY.map((k) => [k.letter, k.num]));
+const LETTER_MAP = Object.fromEntries(KEY.map((k) => [k.letter, k]));
 
 const versionInfoEl = document.getElementById("version-info");
 if (versionInfoEl) {
   versionInfoEl.textContent = `${VERSION} · Last updated ${LAST_UPDATED}`;
 }
 
-// Subtle falling snow background
+// Toast helper
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+function showToast(message) {
+  if (!toastEl) return;
+  toastEl.textContent = message;
+  toastEl.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.classList.remove("show");
+  }, 1500);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const temp = document.createElement("textarea");
+    temp.value = text;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    temp.remove();
+  }
+}
+
+// Copyable Discord handle on disclaimer.html
+const copyHandleBtn = document.getElementById("copy-handle-btn");
+if (copyHandleBtn) {
+  copyHandleBtn.addEventListener("click", async () => {
+    await copyText("@1nter");
+    showToast("Copied @1nter");
+  });
+}
+
+// 3-layer parallax winter snow with gentle wind sway
+const snowBtn = document.getElementById("snow-btn");
+const snowCanvas = document.getElementById("snow-canvas");
+let snowEnabled = true;
+try {
+  const savedSnow = localStorage.getItem(SNOW_KEY);
+  if (savedSnow !== null) snowEnabled = savedSnow === "true";
+} catch {
+  // Ignore storage issues
+}
+
+function updateSnowUi() {
+  if (snowBtn) {
+    snowBtn.setAttribute("aria-pressed", String(snowEnabled));
+    snowBtn.textContent = snowEnabled ? "Snow: On" : "Snow: Off";
+  }
+  if (snowCanvas) {
+    snowCanvas.classList.toggle("off", !snowEnabled);
+  }
+}
+
 function initSnow() {
-  const canvas = document.getElementById("snow-canvas");
-  if (!canvas) return;
+  updateSnowUi();
+  if (!snowCanvas) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const ctx = canvas.getContext("2d");
+  const ctx = snowCanvas.getContext("2d");
   if (!ctx) return;
 
   let width = 0;
   let height = 0;
+  let windTarget = 0;
+  let windCurrent = 0;
   const flakes = [];
-  const FLAKE_COUNT = 38;
+  const LAYERS = [
+    { count: 22, rMin: 0.7, rMax: 1.2, sMin: 0.2, sMax: 0.4, aMin: 0.1, aMax: 0.2 },
+    { count: 18, rMin: 1.2, rMax: 2.0, sMin: 0.4, sMax: 0.75, aMin: 0.18, aMax: 0.34 },
+    { count: 10, rMin: 2.0, rMax: 3.1, sMin: 0.75, sMax: 1.15, aMin: 0.24, aMax: 0.42 },
+  ];
 
   function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
-    canvas.width = width;
-    canvas.height = height;
+    snowCanvas.width = width;
+    snowCanvas.height = height;
   }
 
   resize();
   window.addEventListener("resize", resize);
+  window.addEventListener("pointermove", (e) => {
+    windTarget = ((e.clientX / Math.max(width, 1)) - 0.5) * 0.7;
+  });
 
-  for (let i = 0; i < FLAKE_COUNT; i++) {
-    flakes.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 0.9 + Math.random() * 1.7,
-      speed: 0.25 + Math.random() * 0.55,
-      drift: (Math.random() - 0.5) * 0.35,
-      alpha: 0.14 + Math.random() * 0.26,
-    });
+  for (const layer of LAYERS) {
+    for (let i = 0; i < layer.count; i++) {
+      flakes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: layer.rMin + Math.random() * (layer.rMax - layer.rMin),
+        speed: layer.sMin + Math.random() * (layer.sMax - layer.sMin),
+        drift: (Math.random() - 0.5) * 0.3,
+        alpha: layer.aMin + Math.random() * (layer.aMax - layer.aMin),
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
   }
 
+  let tick = 0;
   function step() {
-    ctx.clearRect(0, 0, width, height);
-    for (const f of flakes) {
-      f.y += f.speed;
-      f.x += f.drift + Math.sin(f.y * 0.015) * 0.15;
-      if (f.y > height + 4) {
-        f.y = -4;
-        f.x = Math.random() * width;
-      }
-      if (f.x < -4) f.x = width + 4;
-      if (f.x > width + 4) f.x = -4;
+    tick += 0.016;
+    windCurrent += (windTarget - windCurrent) * 0.03;
 
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(214, 234, 252, ${f.alpha})`;
-      ctx.fill();
+    if (snowEnabled) {
+      ctx.clearRect(0, 0, width, height);
+      for (const f of flakes) {
+        f.y += f.speed;
+        f.x += f.drift + windCurrent * f.speed + Math.sin(tick * 1.4 + f.phase) * 0.22;
+
+        if (f.y > height + 6) {
+          f.y = -6;
+          f.x = Math.random() * width;
+        }
+        if (f.x < -6) f.x = width + 6;
+        if (f.x > width + 6) f.x = -6;
+
+        const twinkle = f.alpha * (0.82 + 0.18 * Math.sin(tick * 2.2 + f.phase));
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(214, 234, 252, ${twinkle.toFixed(3)})`;
+        ctx.fill();
+      }
     }
     requestAnimationFrame(step);
   }
@@ -81,19 +157,37 @@ function initSnow() {
   requestAnimationFrame(step);
 }
 
+if (snowBtn) {
+  snowBtn.addEventListener("click", () => {
+    snowEnabled = !snowEnabled;
+    try {
+      localStorage.setItem(SNOW_KEY, String(snowEnabled));
+    } catch {
+      // Ignore storage issues
+    }
+    updateSnowUi();
+  });
+}
+
 initSnow();
 
 // Translator page logic (skipped on guide.html / disclaimer.html)
 const inputEl = document.getElementById("code-input");
 if (inputEl) {
+  const translatorPanel = document.querySelector(".translator");
   const counterEl = document.getElementById("counter");
   const slotsEl = document.getElementById("slots");
+  const phoneticStripEl = document.getElementById("phonetic-strip");
   const copyBtn = document.getElementById("copy-btn");
+  const speakBtn = document.getElementById("speak-btn");
+  const backBtn = document.getElementById("back-btn");
   const clearBtn = document.getElementById("clear-btn");
   const keyGridEl = document.getElementById("key-grid");
   const soundBtn = document.getElementById("sound-btn");
 
+  const keyBtnByLetter = {};
   let currentOutput = "";
+  let prevClean = "";
   let soundEnabled = true;
   let preferredVoice = null;
   let speakTimer = null;
@@ -124,19 +218,20 @@ if (inputEl) {
   function updateSoundButton() {
     if (!("speechSynthesis" in window)) {
       soundBtn.hidden = true;
+      speakBtn.hidden = true;
       return;
     }
     soundBtn.setAttribute("aria-pressed", String(soundEnabled));
     soundBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
   }
 
-  function speakWord(word) {
-    if (!soundEnabled || !("speechSynthesis" in window)) return;
+  function speakText(text, force = false, rate = 1.15) {
+    if ((!soundEnabled && !force) || !("speechSynthesis" in window)) return;
     const synth = window.speechSynthesis;
     const say = () => {
-      const utterance = new SpeechSynthesisUtterance(word);
+      const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "en-US";
-      utterance.rate = 1.15;
+      utterance.rate = rate;
       if (preferredVoice) utterance.voice = preferredVoice;
       synth.speak(utterance);
     };
@@ -156,6 +251,27 @@ if (inputEl) {
 
   function sanitize(value) {
     return value.toUpperCase().replace(/[^A-J]/g, "").slice(0, MAX_LENGTH);
+  }
+
+  function flashKeyCard(letter) {
+    const btn = keyBtnByLetter[letter];
+    if (!btn) return;
+    btn.classList.remove("flash");
+    void btn.offsetWidth;
+    btn.classList.add("flash");
+    setTimeout(() => btn.classList.remove("flash"), 160);
+  }
+
+  function triggerCompletionWave() {
+    const slots = slotsEl.children;
+    for (let i = 0; i < slots.length; i++) {
+      const slot = slots[i];
+      setTimeout(() => {
+        slot.classList.remove("wave");
+        void slot.offsetWidth;
+        slot.classList.add("wave");
+      }, i * 32);
+    }
   }
 
   function buildSlots() {
@@ -185,9 +301,10 @@ if (inputEl) {
         if (inputEl.value.length >= MAX_LENGTH) return;
         inputEl.value = sanitize(inputEl.value + item.letter);
         render();
-        speakWord(item.spoken);
+        speakText(item.spoken);
         inputEl.focus();
       });
+      keyBtnByLetter[item.letter] = btn;
       keyGridEl.appendChild(btn);
     }
   }
@@ -198,45 +315,67 @@ if (inputEl) {
       inputEl.value = clean;
     }
 
-    currentOutput = [...clean].map((ch) => LETTER_TO_NUM[ch]).join("");
+    const letters = [...clean];
+    currentOutput = letters.map((ch) => LETTER_MAP[ch].num).join("");
 
     counterEl.textContent = `${clean.length} / ${MAX_LENGTH}`;
     counterEl.classList.toggle("full", clean.length === MAX_LENGTH);
+    if (translatorPanel) {
+      translatorPanel.classList.toggle("complete", clean.length === MAX_LENGTH);
+    }
 
     const slots = slotsEl.children;
     for (let i = 0; i < MAX_LENGTH; i++) {
       const digit = currentOutput[i];
+      const slot = slots[i];
       if (digit !== undefined) {
-        slots[i].textContent = digit;
-        slots[i].classList.add("filled");
+        const isNew = i >= prevClean.length || prevClean[i] !== clean[i];
+        slot.textContent = digit;
+        slot.classList.add("filled");
+        if (isNew) {
+          slot.classList.remove("pop");
+          void slot.offsetWidth;
+          slot.classList.add("pop");
+        }
       } else {
-        slots[i].textContent = "·";
-        slots[i].classList.remove("filled");
+        slot.textContent = "·";
+        slot.classList.remove("filled", "pop", "wave");
       }
+    }
+
+    if (clean.length === prevClean.length + 1) {
+      flashKeyCard(clean[clean.length - 1]);
+    }
+    if (clean.length === MAX_LENGTH && prevClean.length < MAX_LENGTH) {
+      triggerCompletionWave();
+    }
+
+    if (letters.length > 0) {
+      phoneticStripEl.textContent = letters.map((ch) => LETTER_MAP[ch].word).join(" · ");
+      phoneticStripEl.classList.remove("empty");
+    } else {
+      phoneticStripEl.textContent = "Type or tap letters A–J";
+      phoneticStripEl.classList.add("empty");
     }
 
     slotsEl.classList.toggle("has-output", currentOutput.length > 0);
     copyBtn.disabled = currentOutput.length === 0;
+    speakBtn.disabled = currentOutput.length === 0;
+    backBtn.disabled = clean.length === 0;
 
     const atLimit = clean.length >= MAX_LENGTH;
     for (const btn of keyGridEl.querySelectorAll(".key-btn")) {
       btn.disabled = atLimit;
     }
+
+    prevClean = clean;
   }
 
   async function copyOutput() {
     if (!currentOutput) return;
-    try {
-      await navigator.clipboard.writeText(currentOutput);
-    } catch {
-      const temp = document.createElement("textarea");
-      temp.value = currentOutput;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand("copy");
-      temp.remove();
-    }
+    await copyText(currentOutput);
     copyBtn.textContent = "Copied";
+    showToast(`Copied ${currentOutput}`);
     setTimeout(() => {
       copyBtn.textContent = "Copy";
     }, 1100);
@@ -244,10 +383,23 @@ if (inputEl) {
 
   inputEl.addEventListener("input", render);
 
-  clearBtn.addEventListener("click", () => {
-    inputEl.value = "";
+  backBtn.addEventListener("click", () => {
+    if (!inputEl.value) return;
+    inputEl.value = inputEl.value.slice(0, -1);
     render();
     inputEl.focus();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    inputEl.value = "";
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    render();
+    inputEl.focus();
+  });
+
+  speakBtn.addEventListener("click", () => {
+    if (!currentOutput) return;
+    speakText([...currentOutput].join(", "), true, 1.0);
   });
 
   copyBtn.addEventListener("click", copyOutput);
@@ -269,6 +421,7 @@ if (inputEl) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       inputEl.value = "";
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       render();
       inputEl.focus();
     }
