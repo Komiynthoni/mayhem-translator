@@ -1,5 +1,5 @@
-const VERSION = "v2.7";
-const LAST_UPDATED = "Dec 20, 2026 · 7:30 PM EST";
+const VERSION = "v2.8";
+const LAST_UPDATED = "Dec 21, 2026 · 12:46 AM EST";
 const MAX_LENGTH = 9;
 const SOUND_KEY = "mayhem_sound_enabled";
 const SNOW_KEY = "mayhem_snow_enabled";
@@ -94,9 +94,9 @@ function initSnow() {
   let windCurrent = 0;
   const flakes = [];
   const LAYERS = [
-    { count: 22, rMin: 0.7, rMax: 1.2, sMin: 0.2, sMax: 0.4, aMin: 0.1, aMax: 0.2 },
-    { count: 18, rMin: 1.2, rMax: 2.0, sMin: 0.4, sMax: 0.75, aMin: 0.18, aMax: 0.34 },
-    { count: 10, rMin: 2.0, rMax: 3.1, sMin: 0.75, sMax: 1.15, aMin: 0.24, aMax: 0.42 },
+    { count: 24, rMin: 0.9, rMax: 1.5, sMin: 0.28, sMax: 0.52, aMin: 0.24, aMax: 0.42, depth: 0.45 },
+    { count: 20, rMin: 1.5, rMax: 2.3, sMin: 0.55, sMax: 0.92, aMin: 0.34, aMax: 0.56, depth: 1.0 },
+    { count: 14, rMin: 2.3, rMax: 3.4, sMin: 0.95, sMax: 1.40, aMin: 0.28, aMax: 0.48, depth: 1.85 },
   ];
 
   function resize() {
@@ -109,7 +109,7 @@ function initSnow() {
   resize();
   window.addEventListener("resize", resize);
   window.addEventListener("pointermove", (e) => {
-    windTarget = ((e.clientX / Math.max(width, 1)) - 0.5) * 0.7;
+    windTarget = ((e.clientX / Math.max(width, 1)) - 0.5) * 2.0;
   });
 
   for (const layer of LAYERS) {
@@ -119,8 +119,9 @@ function initSnow() {
         y: Math.random() * height,
         r: layer.rMin + Math.random() * (layer.rMax - layer.rMin),
         speed: layer.sMin + Math.random() * (layer.sMax - layer.sMin),
-        drift: (Math.random() - 0.5) * 0.3,
+        drift: (Math.random() - 0.5) * 0.38,
         alpha: layer.aMin + Math.random() * (layer.aMax - layer.aMin),
+        depth: layer.depth,
         phase: Math.random() * Math.PI * 2,
       });
     }
@@ -129,25 +130,25 @@ function initSnow() {
   let tick = 0;
   function step() {
     tick += 0.016;
-    windCurrent += (windTarget - windCurrent) * 0.03;
+    windCurrent += (windTarget - windCurrent) * 0.05;
 
     if (snowEnabled) {
       ctx.clearRect(0, 0, width, height);
       for (const f of flakes) {
         f.y += f.speed;
-        f.x += f.drift + windCurrent * f.speed + Math.sin(tick * 1.4 + f.phase) * 0.22;
+        f.x += f.drift + windCurrent * f.depth + Math.sin(tick * 1.4 + f.phase) * (0.24 * f.depth);
 
-        if (f.y > height + 6) {
-          f.y = -6;
+        if (f.y > height + 8) {
+          f.y = -8;
           f.x = Math.random() * width;
         }
-        if (f.x < -6) f.x = width + 6;
-        if (f.x > width + 6) f.x = -6;
+        if (f.x < -8) f.x = width + 8;
+        if (f.x > width + 8) f.x = -8;
 
-        const twinkle = f.alpha * (0.82 + 0.18 * Math.sin(tick * 2.2 + f.phase));
+        const twinkle = f.alpha * (0.8 + 0.2 * Math.sin(tick * 2.2 + f.phase));
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(214, 234, 252, ${twinkle.toFixed(3)})`;
+        ctx.fillStyle = `rgba(224, 242, 254, ${twinkle.toFixed(3)})`;
         ctx.fill();
       }
     }
