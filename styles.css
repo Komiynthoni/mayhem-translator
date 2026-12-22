@@ -525,6 +525,14 @@ h1 {
   color: var(--accent);
 }
 
+.step .step-footer {
+  margin-top: 0.7rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 .mini-key {
   margin: 0.7rem 0;
   display: grid;
