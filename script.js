@@ -1,5 +1,5 @@
-const VERSION = "v2.15";
-const LAST_UPDATED = "Dec 21, 2026 · 11:18 PM EST";
+const VERSION = "v2.16";
+const LAST_UPDATED = "Dec 24, 2026 · 9:10 PM EST";
 const MAX_LENGTH = 9;
 const SOUND_KEY = "mayhem_sound_enabled";
 const SNOW_KEY = "mayhem_snow_enabled";
@@ -301,11 +301,8 @@ if (inputEl) {
       btn.type = "button";
       btn.className = "key-btn";
       btn.innerHTML = `
-        <span class="key-top">
-          <span class="key-letter">${item.letter}</span>
-          <span class="key-num">${item.num}</span>
-        </span>
         <span class="key-word">${item.word}</span>
+        <span class="key-num">${item.num}</span>
       `;
       btn.addEventListener("click", () => {
         if (inputEl.value.length >= MAX_LENGTH) return;
@@ -365,7 +362,7 @@ if (inputEl) {
       phoneticStripEl.textContent = letters.map((ch) => LETTER_MAP[ch].word).join(" · ");
       phoneticStripEl.classList.remove("empty");
     } else {
-      phoneticStripEl.textContent = "Type or tap letters A–J";
+      phoneticStripEl.textContent = "Type A–J or click a word below";
       phoneticStripEl.classList.add("empty");
     }
 
