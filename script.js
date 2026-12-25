@@ -1,5 +1,5 @@
-const VERSION = "v2.16";
-const LAST_UPDATED = "Dec 24, 2026 · 9:10 PM EST";
+const VERSION = "v2.17";
+const LAST_UPDATED = "Dec 24, 2026 · 9:20 PM EST";
 const MAX_LENGTH = 9;
 const SOUND_KEY = "mayhem_sound_enabled";
 const SNOW_KEY = "mayhem_snow_enabled";
@@ -198,7 +198,7 @@ if (inputEl) {
   const keyBtnByLetter = {};
   let currentOutput = "";
   let prevClean = "";
-  let soundEnabled = true;
+  let soundEnabled = false;
   let preferredVoice = null;
   let speakTimer = null;
 
